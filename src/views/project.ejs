@@ -166,9 +166,15 @@
           const prototype = prototypeData.prototype;
           previewStatus.textContent = `Prototype v${prototype.version} - ${prototype.status}`;
           
-          previewArea.innerHTML = `
-            <iframe class="preview-frame rounded-lg shadow-lg" style="width: 100%; height: 100%;" srcdoc="${escapeHtml(prototype.content)}"></iframe>
-          `;
+          // Create iframe and set srcdoc directly to avoid escaping issues
+          const iframe = document.createElement('iframe');
+          iframe.className = 'preview-frame rounded-lg shadow-lg';
+          iframe.style.width = '100%';
+          iframe.style.height = '100%';
+          iframe.srcdoc = prototype.content;
+          
+          previewArea.innerHTML = '';
+          previewArea.appendChild(iframe);
         } else {
           previewStatus.textContent = 'No prototype available';
           previewArea.innerHTML = `
@@ -191,12 +197,6 @@
         document.getElementById('preview-area').innerHTML = 
           '<p class="text-red-500 text-center py-8">Error loading prototype</p>';
       }
-    }
-
-    function escapeHtml(html) {
-      const div = document.createElement('div');
-      div.textContent = html;
-      return div.innerHTML;
     }
 
     // Load data when page loads
