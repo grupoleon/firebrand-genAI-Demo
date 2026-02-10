@@ -8,8 +8,11 @@ class ClickUpController {
   async createTask(req, res) {
     try {
       const { conversationId } = req.body;
+      console.log('📋 ClickUp task creation request');
+      console.log('Conversation ID:', conversationId);
 
       if (!conversationId) {
+        console.log('❌ Missing conversation ID');
         return res.status(400).json({ 
           success: false, 
           error: 'Conversation ID is required' 
@@ -17,27 +20,39 @@ class ClickUpController {
       }
 
       // Get conversation history
+      console.log('📚 Fetching conversation history');
       const messages = await Conversation.getMessages(conversationId);
       const formattedHistory = messages.map(msg => ({
         role: msg.role,
         content: msg.content
       }));
+      console.log(`Loaded ${messages.length} messages`);
 
       // Generate summary
+      console.log('🤖 Requesting AI to summarize conversation...');
       const summaryResult = await aiService.summarizeConversation(formattedHistory);
 
       if (!summaryResult.success) {
+        console.log('❌ Summary generation failed:', summaryResult.error);
         return res.status(500).json({ 
           success: false, 
           error: 'Failed to generate summary' 
         });
       }
 
+      console.log('✅ Summary generated');
+      console.log('Summary:', summaryResult.message.substring(0, 100) + '...');
+
       // Get latest prototype
+      console.log('🔍 Fetching latest prototype');
       const prototype = await Prototype.getLatest(conversationId);
+      if (prototype) {
+        console.log(`Found prototype v${prototype.version}`);
+      }
 
       // Create project link (this would be a real URL in production)
       const projectLink = `${req.protocol}://${req.get('host')}/project/${conversationId}`;
+      console.log('Project link:', projectLink);
 
       // Prepare project data
       const projectData = {
@@ -47,13 +62,20 @@ class ClickUpController {
       };
 
       // Create ClickUp task
+      console.log('📤 Creating ClickUp task...');
       const taskResult = await clickupService.createTask(projectData);
 
       if (!taskResult.success) {
+        console.log('❌ ClickUp task creation failed:', taskResult.error);
         return res.status(500).json(taskResult);
       }
 
+      console.log('✅ ClickUp task created');
+      console.log('Task ID:', taskResult.taskId);
+      console.log('Assigned to:', taskResult.assignedTo);
+
       // Save project record
+      console.log('💾 Saving project record to database');
       await Project.create(
         conversationId,
         taskResult.taskId,
@@ -62,8 +84,10 @@ class ClickUpController {
       );
 
       // Update conversation status
+      console.log('📝 Updating conversation status to completed');
       await Conversation.updateStatus(conversationId, 'completed');
 
+      console.log('✅ Task creation completed\n');
       res.json({
         success: true,
         taskId: taskResult.taskId,
@@ -73,7 +97,7 @@ class ClickUpController {
       });
 
     } catch (error) {
-      console.error('Create task error:', error);
+      console.error('❌ Create task error:', error.message);
       res.status(500).json({ 
         success: false, 
         error: error.message 

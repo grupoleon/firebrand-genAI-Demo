@@ -90,6 +90,11 @@ async function handleSendMessage(e) {
         readyToBuild = true;
         generateBtn.style.display = 'flex';
         previewStatus.textContent = 'Ready to generate prototype!';
+        
+        // If message becomes empty after removing READY_TO_BUILD, add a default message
+        if (!displayMessage) {
+          displayMessage = "Perfect! I have all the information I need. Click 'Generate Prototype' to see your interactive prototype.";
+        }
       }
 
       addMessageToUI('assistant', displayMessage);

@@ -6,8 +6,11 @@ class PrototypeController {
   async generate(req, res) {
     try {
       const { conversationId } = req.body;
+      console.log('🎨 Prototype generation request');
+      console.log('Conversation ID:', conversationId);
 
       if (!conversationId) {
+        console.log('❌ Missing conversation ID');
         return res.status(400).json({ 
           success: false, 
           error: 'Conversation ID is required' 
@@ -15,31 +18,42 @@ class PrototypeController {
       }
 
       // Get conversation history
+      console.log('📚 Fetching conversation history');
       const messages = await Conversation.getMessages(conversationId);
       const formattedHistory = messages.map(msg => ({
         role: msg.role,
         content: msg.content
       }));
+      console.log(`Loaded ${messages.length} messages`);
 
       // Extract requirements from conversation
       const requirements = messages
         .filter(msg => msg.role === 'user')
         .map(msg => msg.content)
         .join('\n');
+      console.log('Requirements extracted:', requirements.substring(0, 100) + '...');
 
       // Generate prototype
+      console.log('🤖 Requesting AI to generate prototype...');
       const prototypeResult = await aiService.generatePrototype(requirements, formattedHistory);
 
       if (!prototypeResult.success) {
+        console.log('❌ Prototype generation failed:', prototypeResult.error);
         return res.status(500).json(prototypeResult);
       }
 
+      console.log('✅ Prototype HTML generated');
+      console.log('HTML length:', prototypeResult.html.length, 'characters');
+
       // Get next version number
       const version = await Prototype.getNextVersion(conversationId);
+      console.log('Prototype version:', version);
 
       // Save prototype
+      console.log('💾 Saving prototype to database');
       await Prototype.create(conversationId, 'html', prototypeResult.html, version);
 
+      console.log('✅ Prototype generation completed\n');
       res.json({
         success: true,
         html: prototypeResult.html,
@@ -48,7 +62,7 @@ class PrototypeController {
       });
 
     } catch (error) {
-      console.error('Generate prototype error:', error);
+      console.error('❌ Generate prototype error:', error.message);
       res.status(500).json({ 
         success: false, 
         error: error.message 

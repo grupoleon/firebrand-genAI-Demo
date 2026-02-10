@@ -37,6 +37,8 @@ class AIService {
   }
 
   async askClarifyingQuestion(conversationHistory) {
+    console.log('🧠 AI Service: askClarifyingQuestion');
+    console.log('Using service:', process.env.AI_CHAT_SERVICE || 'openai');
     // Use configured chat service
     const service = this.getChatService();
     if (service.askClarifyingQuestion) {
@@ -61,6 +63,8 @@ Keep it brief and focused on what users will SEE.`;
   }
 
   async generatePrototype(requirements, conversationHistory) {
+    console.log('🧠 AI Service: generatePrototype');
+    console.log('Using service:', process.env.AI_PROTOTYPE_SERVICE || 'openai');
     // Use configured prototype service
     const service = this.getPrototypeService();
     if (service.generatePrototype) {
@@ -91,6 +95,8 @@ Keep it brief and focused on what users will SEE.`;
   }
 
   async summarizeConversation(conversationHistory) {
+    console.log('🧠 AI Service: summarizeConversation');
+    console.log('Using service:', process.env.AI_CHAT_SERVICE || 'openai');
     // Use configured chat service for summarization
     const service = this.getChatService();
     if (service.summarizeConversation) {

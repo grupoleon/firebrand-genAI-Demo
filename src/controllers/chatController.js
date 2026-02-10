@@ -5,8 +5,12 @@ class ChatController {
   async sendMessage(req, res) {
     try {
       const { message, conversationId } = req.body;
+      console.log('📩 Incoming chat message');
+      console.log('Conversation ID:', conversationId);
+      console.log('User message:', message);
 
       if (!message || !conversationId) {
+        console.log('❌ Missing required fields');
         return res.status(400).json({ 
           success: false, 
           error: 'Message and conversation ID are required' 
@@ -14,34 +18,49 @@ class ChatController {
       }
 
       // Ensure conversation exists
+      console.log('🔍 Checking if conversation exists...');
       let conversation = await Conversation.getConversation(conversationId);
       if (!conversation) {
+        console.log('➕ Creating new conversation');
         await Conversation.create(conversationId);
+      } else {
+        console.log('✅ Conversation exists');
       }
 
       // Save user message
+      console.log('💾 Saving user message to database');
       await Conversation.addMessage(conversationId, 'user', message);
 
       // Get conversation history
+      console.log('📚 Fetching conversation history');
       const messages = await Conversation.getMessages(conversationId);
       const formattedHistory = messages.map(msg => ({
         role: msg.role,
         content: msg.content
       }));
+      console.log(`History loaded: ${messages.length} messages`);
 
       // Get AI response
+      console.log('🤖 Requesting AI response...');
       const aiResponse = await aiService.askClarifyingQuestion(formattedHistory);
 
       if (!aiResponse.success) {
+        console.log('❌ AI request failed:', aiResponse.error);
         return res.status(500).json(aiResponse);
       }
 
+      console.log('✅ AI response received');
+      console.log('Response:', aiResponse.message.substring(0, 100) + '...');
+
       // Save assistant message
+      console.log('💾 Saving AI response to database');
       await Conversation.addMessage(conversationId, 'assistant', aiResponse.message);
 
       // Check if AI is ready to build
       const isReady = aiResponse.message.includes('READY_TO_BUILD');
+      console.log('Ready to build:', isReady);
 
+      console.log('✅ Chat message processed successfully\n');
       res.json({
         success: true,
         message: aiResponse.message,
@@ -50,7 +69,7 @@ class ChatController {
       });
 
     } catch (error) {
-      console.error('Chat error:', error);
+      console.error('❌ Chat error:', error.message);
       res.status(500).json({ 
         success: false, 
         error: error.message 

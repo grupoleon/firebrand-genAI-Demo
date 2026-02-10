@@ -64,8 +64,13 @@ app.use((err, req, res, next) => {
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`🚀 Server is running on http://localhost:${PORT}`);
-  console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log('=================================');
+  console.log('🚀 AI Prototype Builder Server');
+  console.log('=================================');
+  console.log(`Server running on: http://localhost:${PORT}`);
+  console.log(`AI Chat Service: ${process.env.AI_CHAT_SERVICE || 'openai'}`);
+  console.log(`AI Prototype Service: ${process.env.AI_PROTOTYPE_SERVICE || 'openai'}`);
+  console.log('=================================\n');
 });
 
 module.exports = app;

@@ -34,7 +34,9 @@ class ClickUpService {
 
   async createTask(projectData) {
     try {
+      console.log('🎲 Selecting random engineer...');
       const engineer = await this.getRandomEngineer();
+      console.log('Selected engineer:', engineer.name);
 
       // Build description with all information
       let fullDescription = projectData.summary || '';
@@ -57,6 +59,7 @@ class ClickUpService {
         priority: 3
       };
 
+      console.log('📡 Sending request to ClickUp API...');
       const response = await axios.post(
         `${this.baseUrl}/list/${this.listId}/task`,
         taskData,
@@ -68,6 +71,7 @@ class ClickUpService {
         }
       );
 
+      console.log('✅ ClickUp task created successfully');
       return {
         success: true,
         taskId: response.data.id,
@@ -76,7 +80,7 @@ class ClickUpService {
         engineerId: engineer.id
       };
     } catch (error) {
-      console.error('ClickUp API Error:', error.response?.data || error.message);
+      console.error('❌ ClickUp API Error:', error.response?.data || error.message);
       return {
         success: false,
         error: error.response?.data?.err || error.message

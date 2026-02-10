@@ -56,6 +56,8 @@ class OpenAIService {
   }
 
   async askClarifyingQuestion(conversationHistory) {
+    console.log('🤖 OpenAI: Asking clarifying question');
+    
     const systemPrompt = `You are a friendly UI/UX consultant helping clients define requirements for an interactive PROTOTYPE (not a full project).
 
 Your goal: Gather just enough info to create a visual mockup/demo. Keep it simple!
@@ -72,10 +74,12 @@ Your goal: Gather just enough info to create a visual mockup/demo. Keep it simpl
 Keep it brief and focused on what users will SEE.`;
 
     try {
+      console.log('Sending request to OpenAI API...');
       const response = await this.chat(conversationHistory, systemPrompt);
+      console.log('✅ OpenAI response received');
       return response;
     } catch (error) {
-      console.error('Clarification Error:', error);
+      console.error('❌ OpenAI Clarification Error:', error.message);
       return {
         success: false,
         error: error.message
@@ -84,6 +88,8 @@ Keep it brief and focused on what users will SEE.`;
   }
 
   async generatePrototype(requirements, conversationHistory) {
+    console.log('🤖 OpenAI: Generating prototype');
+    
     const systemPrompt = `You are an expert UI/UX designer and web developer. Your task is to create interactive HTML prototypes based on client requirements.
 
 IMPORTANT GUIDELINES:
@@ -99,6 +105,7 @@ IMPORTANT GUIDELINES:
 Return ONLY the complete HTML code, nothing else.`;
 
     try {
+      console.log('Sending request to OpenAI API...');
       const messages = [
         ...conversationHistory,
         {
@@ -108,6 +115,7 @@ Return ONLY the complete HTML code, nothing else.`;
       ];
 
       const response = await this.chat(messages, systemPrompt);
+      console.log('✅ OpenAI prototype generated');
       
       if (response.success) {
         // Extract HTML from response (in case it's wrapped in code blocks)
@@ -134,6 +142,8 @@ Return ONLY the complete HTML code, nothing else.`;
   }
 
   async summarizeConversation(conversationHistory) {
+    console.log('🤖 OpenAI: Summarizing conversation');
+    
     const systemPrompt = `You are a project analyst. Summarize the conversation into a clear, structured project brief suitable for a developer.
 
 Include:
@@ -146,6 +156,7 @@ Include:
 Keep it concise and actionable.`;
 
     try {
+      console.log('Sending request to OpenAI API...');
       const messages = [
         ...conversationHistory,
         {
@@ -155,9 +166,10 @@ Keep it concise and actionable.`;
       ];
 
       const response = await this.chat(messages, systemPrompt);
+      console.log('✅ OpenAI summary generated');
       return response;
     } catch (error) {
-      console.error('Summary Error:', error);
+      console.error('❌ OpenAI Summary Error:', error.message);
       return {
         success: false,
         error: error.message
